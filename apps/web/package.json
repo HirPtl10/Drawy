@@ -11,14 +11,20 @@
     "check-types": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@repo/ui": "workspace:*",
+    "@drawy/typescript-config": "workspace:*",
+    "@drawy/ui": "workspace:*",
+    "@types/axios": "^0.14.4",
+    "@types/next-auth": "^3.15.0",
+    "axios": "^1.13.2",
+    "jose": "^6.1.2",
     "next": "^16.0.0",
+    "next-auth": "^4.24.13",
     "react": "^19.2.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
-    "@repo/typescript-config": "workspace:*",
+    "@drawy/eslint-config": "workspace:*",
+    "@drawy/typescript-config": "workspace:*",
     "@types/node": "^22.15.3",
     "@types/react": "19.1.0",
     "@types/react-dom": "19.1.1",

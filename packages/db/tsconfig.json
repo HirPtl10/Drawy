@@ -1,0 +1,3 @@
+{
+    "extends": "@drawy/typescript-config/base.json",
+}
