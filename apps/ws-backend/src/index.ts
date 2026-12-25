@@ -7,6 +7,7 @@ import { prismaClient } from "@drawy/db";
 
 interface User {
     userId: string,
+    username: string,
     ws: WebSocket,
     rooms: number[],
 }
@@ -21,11 +22,14 @@ function checkUser(token: string) {
             return null;
         }
 
-        if (!decoded || !decoded.userId) {
+        if (!decoded || !decoded.userId || !decoded.username) {
             return null;
         }
 
-        return decoded.userId as string;
+        return {
+            userId: decoded.userId,
+            username: decoded.username
+        };
     } catch (e) {
         return null;
     }
@@ -40,14 +44,21 @@ wss.on("connection", (ws, request) => {
 
     const queryParams = new URLSearchParams(url.split('?')[1]);
     const token = queryParams.get('token') || "";
-    const userId = checkUser(token);
+    const user = checkUser(token);
+    if (!user) {
+        ws.send("Authorization failed: Wrong token provided");
+        ws.close();
+        return;
+    }
+
+    const { userId, username } = user;
 
     if (!userId) {
         ws.send("Authorization failed: Wrong token provided");
         ws.close();
         return;
     }
-    users.push({ userId: userId, ws: ws, rooms: [] });
+    users.push({ userId: userId, username: username, ws: ws, rooms: [] });
 
     ws.on("message", async (message) => {
         const data = JSON.parse(message.toString());
@@ -67,7 +78,7 @@ wss.on("connection", (ws, request) => {
         if (data.type === "CHAT") {
             const roomId = parseInt(data.roomId);
             const isUser = users.find(x => x.rooms.includes(roomId));
-            if(!isUser) {
+            if (!isUser) {
                 ws.send("Pls join this room to send and receive message");
                 return;
             }
@@ -76,6 +87,8 @@ wss.on("connection", (ws, request) => {
                     user.ws.send(JSON.stringify({
                         type: "CHAT",
                         message: data.message,
+                        authorId: userId,
+                        username: username
                     }))
                 }
             })
@@ -83,7 +96,8 @@ wss.on("connection", (ws, request) => {
             console.log("Inserting this data into the databse" + JSON.stringify({
                 "authorId": userId,
                 "message": data.message,
-                "roomId": parseInt(data.roomId)
+                "roomId": parseInt(data.roomId),
+                "username": username
             }))
             let finalRoomId = Number(data.roomId);
             await prismaClient.chat.create({

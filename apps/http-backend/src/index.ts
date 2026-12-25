@@ -55,7 +55,7 @@ try {
         })
     }
 
-    const token = jwt.sign({ userId: user?.id }, JWT_SECRET);
+    const token = jwt.sign({ userId: user?.id, username: user.username }, JWT_SECRET);
 
     res.cookie(
         "auth_token",

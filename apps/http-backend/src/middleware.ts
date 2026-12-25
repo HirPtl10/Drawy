@@ -16,6 +16,7 @@ export function middleware(req: Request, res: Response, next: NextFunction) {
         
         if (typeof decoded === 'object' && decoded !== null && 'userId' in decoded) {
             req.userId = decoded.userId;
+            req.username = decoded.username;
             next();
         } else {
             res.status(403).json({
