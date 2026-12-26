@@ -107,14 +107,7 @@ export default function ChatRoomClient({ id, messages, token }: {
                         }
                     }}
                 />
-                {/* <button onClick={sendMessage}>Send</button>
-                 */}
-                <button type="button" onClick={() => {
-                    console.log("BUTTON CLICKED");
-                    sendMessage();
-                }}>
-                    Sendd
-                </button>
+                <button onClick={sendMessage}>Send</button>
             </div>
         </div>
     );

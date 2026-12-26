@@ -17,7 +17,7 @@
     ".": "./src/client.ts"
   },
   "devDependencies": {
-    "@drawy/typescript-config": "*",
+    "@drawy/typescript-config": "workspace:*",
     "prisma": "6.18.0"
   },
   "dependencies": {

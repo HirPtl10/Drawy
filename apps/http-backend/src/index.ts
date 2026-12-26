@@ -9,11 +9,13 @@ import { hashPassword } from "./genpass.ts";
 import { compare } from "bcrypt";
 import { middleware } from "./middleware.ts";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 
 app.use(express.json());
+app.use(cookieParser())
 app.use(cors({
-  origin: "http://localhost:3000",
-  credentials: true, 
+    origin: "http://localhost:3000",
+    credentials: true,
 }));
 app.listen(PORT, () => {
     console.log("Http server is running on port " + PORT);
@@ -24,58 +26,73 @@ app.get("/", (req, res) => {
 })
 app.post('/signin', async (req, res) => {
     console.log("received req")
-try {
-    const parsedData = SigninSchema.safeParse(req.body);
-    console.log(parsedData);
-    if (!parsedData.success) {
-        console.log("didnt parse");
-        res.json({
-            message: "Incorrect Input"
-        })
-        return;
-    }
+    try {
+        const parsedData = SigninSchema.safeParse(req.body);
+        console.log(parsedData);
+        if (!parsedData.success) {
+            console.log("didnt parse");
+            res.json({
+                message: "Incorrect Input"
+            })
+            return;
+        }
+
+        let token = req.cookies.auth_token;
+        try {
+            if (token) {
+                let decoded = jwt.verify(token, JWT_SECRET)
+                if (decoded) {
+                    console.log("Already logged in confirmed")
+                    return res.json({ message: "Already Signed in" })
+                }
+            }
+
+        } catch (e) {
+            console.log("alredy logged in error " + e)
+        }
         const user = await prismaClient.user.findFirst({
-        where: {
-            username: parsedData.data.username,
+            where: {
+                username: parsedData.data.username,
+            }
+
+        })
+
+        if (!user) {
+            res.status(403).json({
+                message: "Wrong credentials or the accound dosent exist"
+            })
+            return;
         }
 
-    })
-    if (!user) {
-        res.status(403).json({
-            message: "Wrong credentials or the accound dosent exist"
-        })
-        return;
-    }
+        const isValisPassword = await compare(parsedData.data.password, user.password);
 
-    const isValisPassword = await compare(parsedData.data.password, user.password);
-    
-    if(!isValisPassword) {
-        return res.status(403).json({
-            message: "Wrong credentials"
-        })
-    }
-
-    const token = jwt.sign({ userId: user?.id, username: user.username }, JWT_SECRET);
-
-    res.cookie(
-        "auth_token",
-        token,
-        {
-            httpOnly: true,
-            secure: true,
-            sameSite: "strict",
-            maxAge: 60*60*1000,
-            path: "/"
+        if (!isValisPassword) {
+            return res.status(403).json({
+                message: "Wrong credentials"
+            })
         }
-    )
-    res.json({
-        token: token,
-        id: user.id
-    })
 
-    } catch(e) {
+        const newToken = jwt.sign({ userId: user?.id, username: user.username }, JWT_SECRET);
+
+        res.cookie(
+            "auth_token",
+            newToken,
+            {
+                httpOnly: true,
+                secure: true,
+                sameSite: "strict",
+                maxAge: 60 * 60 * 1000,
+                path: "/"
+            }
+        )
+        res.json({
+            token: newToken,
+            id: user.id
+        })
+
+    } catch (e) {
         return res.status(500).json({
-            message: "Internal server error"
+            message: "Internal server error" + e
         })
     }
 })
@@ -130,7 +147,7 @@ app.post('/createRoom', middleware, async (req, res) => {
     }
 
     const userId = req.userId;
-    if(typeof parsedData.data?.name !== 'string') {
+    if (typeof parsedData.data?.name !== 'string') {
         return res.status(403).json({
             message: "something went wrong"
         })
@@ -149,7 +166,7 @@ app.post('/createRoom', middleware, async (req, res) => {
 
 app.get("/rooms/:roomId", middleware, async (req, res) => {
     console.log("received req for roomId")
-    
+
     const roomId = Number(req.params.roomId);
 
     if (isNaN(roomId)) {
@@ -182,7 +199,7 @@ app.get("/chats/:roomId", middleware, async (req, res) => {
             roomId: roomId,
         }
     })
-    
+
     res.json({
         messages
     })

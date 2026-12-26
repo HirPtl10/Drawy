@@ -16,6 +16,7 @@
     "@types/nodemon": "^3.1.1",
     "@types/typescript": "^2.0.0",
     "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",
@@ -26,10 +27,11 @@
   "license": "ISC",
   "type": "module",
   "devDependencies": {
-    "@drawy/common": "*",
-    "@drawy/common-backend": "*",
-    "@drawy/db": "*",
-    "@drawy/typescript-config": "*",
+    "@drawy/common": "workspace:*",
+    "@drawy/common-backend": "workspace:*",
+    "@drawy/db": "workspace:*",
+    "@drawy/typescript-config": "workspace:*",
+    "@types/cookie-parser": "^1.4.10",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   }
