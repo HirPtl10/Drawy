@@ -44,6 +44,14 @@ export default function Draw() {
             let height;
             let radius;
 
+            function getCanvasPoint(e) {
+                const canvasRect = canvas.getBoundingClientRect();
+                return {
+                    x: (e.clientX - canvasRect.left) * (canvas.width / canvasRect.width),
+                    y: (e.clientY - canvasRect.top) * (canvas.height / canvasRect.height),
+                };
+            }
+
             function reDraw() {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 shapesRef.current.forEach((s) => { // ← Use shapesRef.current instead of shapes
@@ -61,9 +69,9 @@ export default function Draw() {
 
             const handleMouseDown = (e) => {
                 clicked = true;
-                const canvasRect = canvas.getBoundingClientRect();
-                startX = e.clientX - canvasRect.left;
-                startY = e.clientY - canvasRect.top;
+                const point = getCanvasPoint(e);
+                startX = point.x;
+                startY = point.y;
             }
 
             const handleMouseUp = (e) => {
@@ -97,15 +105,15 @@ export default function Draw() {
 
             const handleMouseMove = (e) => {
                 if (clicked && rect) {
-                    const canvasRect = canvas.getBoundingClientRect();
-                    width = (e.clientX - canvasRect.left) - startX;
-                    height = (e.clientY - canvasRect.top) - startY;
+                    const point = getCanvasPoint(e);
+                    width = point.x - startX;
+                    height = point.y - startY;
                     ctx.clearRect(0, 0, canvas.width, canvas.height);
                     reDraw();
                     ctx.strokeRect(startX, startY, width, height);
                 } else if (clicked && circle) {
-                    const canvasRect = canvas.getBoundingClientRect();
-                    radius = (e.clientX - canvasRect.left) - startX;
+                    const point = getCanvasPoint(e);
+                    radius = point.x - startX;
                     ctx.clearRect(0, 0, canvas.width, canvas.height);
                     reDraw();
                     ctx.beginPath();
