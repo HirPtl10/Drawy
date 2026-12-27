@@ -49,12 +49,6 @@ export default function SignUp() {
 }
     }
     return (
-        <div>
-            <input placeholder="Username" value={data.username} type="text" onChange={handleChange} name="username"></input>
-            <input placeholder="email" value={data.email} type="email" onChange={handleChange} name="email"></input>
-            <input placeholder="Password" value={data.password} type="password" onChange={handleChange} name="password"></input>
-            <button onClick={handleSubmittion}>Signup</button>
-
-        </div>
+        <main className="auth-page"><div className="auth-card"><div className="eyebrow">Drawy</div><div className="brand">Create your account</div><p>Set up your account to start using shared rooms.</p><div className="form-stack"><input className="field" placeholder="Username" value={data.username} type="text" onChange={handleChange} name="username"/><input className="field" placeholder="Email" value={data.email} type="email" onChange={handleChange} name="email"/><input className="field" placeholder="Password" value={data.password} type="password" onChange={handleChange} name="password"/><button className="button" onClick={handleSubmittion}>Sign up</button></div><div className="auth-link">Already have an account? <a href="/login">Sign in</a></div></div></main>
     )
 }

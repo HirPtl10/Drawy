@@ -25,7 +25,6 @@ export default function ChatRoomClient({ id, messages, token }: {
 
     useEffect(() => {
         if (!socket) return;
-
         const subscribe = () => {
             socket.send(JSON.stringify({
                 type: "SUBSCRIBE",
@@ -85,19 +84,17 @@ export default function ChatRoomClient({ id, messages, token }: {
     };
 
     return (
-        <div>
-            <div>
+        <main className="chat-shell"><header className="chat-header"><div className="eyebrow">Room</div><h1>Shared conversation</h1></header><div className="chat-messages">
                 {chats.map((chat, index) => (
-                    <div key={chat.id || index}>
-                        {chat.username} {chat.message}
+                    <div className="chat-message" key={chat.id || index}><strong>{chat.username}</strong><span>{chat.message}</span>
                     </div>
                 ))}
             </div>
-            <div>
+            <div className="chat-compose">
                 <input
                     onChange={handleCurrentMessage}
                     value={currentMessage}
-                    name="currentMessage"
+                    className="field" name="currentMessage"
                     type="text"
                     placeholder="Enter Message"
                     onKeyDown={(e) => {
@@ -107,8 +104,8 @@ export default function ChatRoomClient({ id, messages, token }: {
                         }
                     }}
                 />
-                <button onClick={sendMessage}>Send</button>
+                <button className="button" onClick={sendMessage}>Send</button>
             </div>
-        </div>
+        </main>
     );
 }

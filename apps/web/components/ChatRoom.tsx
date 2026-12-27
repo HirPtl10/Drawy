@@ -11,7 +11,14 @@ async function getChats(roomId: string, token: string) {
         cache: "no-cache",
     });
     const data = await res.json();
-    return data.messages;
+    const messages = data.messages.map((chat: any) => ({
+        id: chat.id,
+        authorId: chat.authorId,
+        roomId: chat.roomId,
+        message: chat.message,
+        username: chat.author.username
+    }))
+    return messages;
 }
 
 export default async function ChatRoom({ id }: { id: string }) {

@@ -23,13 +23,10 @@ export default async function Rooms() {
   }
 
   return (
-    <div>
-      <h1>Rooms</h1>
-      <ul>
+    <main className="page-shell"><div className="content"><div className="topbar"><div><div className="eyebrow">Drawy</div><h1>Your rooms</h1></div></div>
+      {rooms?.length ? <ul className="room-list">
         {rooms?.map((r) => (
-          <li key={r.id}><a href={`http://localhost:3000/rooms/${r.slug}`}>{r.slug}</a></li>
-        ))}
-      </ul>
-    </div>
+          <li key={r.id}><a className="room-link" href={`http://localhost:3000/rooms/${r.slug}`}>{r.slug}</a></li>
+        ))}</ul> : <div className="empty-state">No rooms yet.</div>}</div></main>
   );
 }

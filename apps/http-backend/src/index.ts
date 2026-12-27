@@ -197,6 +197,13 @@ app.get("/chats/:roomId", middleware, async (req, res) => {
     const messages = await prismaClient.chat.findMany({
         where: {
             roomId: roomId,
+        },
+        include: {
+            author: {
+                select: {
+                    username: true
+                }
+            }
         }
     })
 

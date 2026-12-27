@@ -126,19 +126,10 @@ export default function Draw() {
     }, [rect, circle]) // Keep dependencies as they are
 
     return (
-        <div>
-            <canvas ref={ref} width={2000} height={700} style={{ backgroundColor: "white" }}>
+        <main className="draw-page"><div className="draw-toolbar"><h1>Canvas</h1>
+            <button className="tool-button" onClick={() => { setRect(true); setCircle(false); }}>Rectangle</button>
+            <button className="tool-button" onClick={() => { setCircle(true); setRect(false); }}>Circle</button></div><canvas className="draw-canvas" ref={ref} width={2000} height={700}>
             </canvas>
-            <div style={{textAlign: "center"}}>
-            <button onClick={() => {
-                setRect(true);
-                setCircle(false);
-            }}>Rectangle</button>
-            <button onClick={() => {
-                setCircle(true);
-                setRect(false);
-            }}>Circle</button>
-            </div>
-        </div>
+        </main>
     )
 }

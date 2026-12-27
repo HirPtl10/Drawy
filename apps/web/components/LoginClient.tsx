@@ -42,23 +42,21 @@ export default function LoginClient(handleSumbition: any) {
     }
 
     return (
-        <div style={{ display: "flex", height: "100vh", alignItems: "center", justifyContent: "center" }}>
-            <form onSubmit={handleSubmition}>
-                <input
+        <main className="auth-page"><form className="auth-card" onSubmit={handleSubmition}>
+                <div className="eyebrow">Drawy</div><div className="brand">Welcome back</div><p>Sign in to continue to your rooms.</p><div className="form-stack"><input className="field"
                     name="username"
                     placeholder="login"
                     value={data.username}
                     onChange={handleChange}
                 />
-                <input
+                <input className="field"
                     name="password"
                     placeholder="password"
                     type="password"
                     value={data.password}
                     onChange={handleChange}
                 />
-                <button type="submit">Login</button>
-            </form>
-        </div>
+                <button className="button" type="submit">Login</button></div><div className="auth-link">New here? <a href="/signup">Create an account</a></div>
+            </form></main>
     );
 }
