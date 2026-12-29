@@ -8,12 +8,13 @@ datasource db {
 }
 
 model User {
-  id       String @id @default(uuid())
-  email    String @unique
-  username String @unique
+  id       String   @id @default(uuid())
+  email    String   @unique
+  username String   @unique
   password String
   chats    Chat[]
   rooms    Room[]
+  canvas   Canvas[]
 }
 
 model Room {
@@ -32,4 +33,32 @@ model Chat {
   message  String
   author   User   @relation(fields: [authorId], references: [id])
   room     Room   @relation(fields: [roomId], references: [id])
+}
+
+model Canvas {
+  id        String   @id @default(uuid())
+  name      String
+  ownerId   String
+  shapes    Shape[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  owner User @relation(fields: [ownerId], references: [id])
+}
+
+model Shape {
+  id       String @id @default(uuid())
+  canvasId String
+  type     String
+
+  x      Float
+  y      Float
+  width  Float
+  height Float
+
+  properties Json?
+
+  canvas    Canvas   @relation(fields: [canvasId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
