@@ -4,8 +4,8 @@ import jwt from "jsonwebtoken";
 
 export function middleware(req: Request, res: Response, next: NextFunction) {
     try {
-        const token = req.headers['authorization'] || "";
-        
+        // const token = req.headers['authorization'] || "";
+        let token = req.cookies.token;
         if (!token) {
             return res.status(403).json({
                 message: "Authorization token is required"
@@ -19,12 +19,12 @@ export function middleware(req: Request, res: Response, next: NextFunction) {
             req.username = decoded.username;
             next();
         } else {
-            res.status(403).json({
+            res.status(469).json({
                 message: "Invalid token format"
             });
         }
     } catch (error) {
-        res.status(403).json({
+        res.status(469).json({
             message: "Invalid or expired token"
         });
     }

@@ -5,28 +5,41 @@ async function getChats(roomId: string, token: string) {
     const res = await fetch(`http://localhost:3002/chats/${roomId}`, {
         method: "GET",
         headers: {
-            Authorization: `${token}`,
-            'Content-Type': 'application/json'
+            Cookie: `token=${token}`,
         },
-        cache: "no-cache",
+        cache: "no-store",
     });
+
+    if (!res.ok) {
+        throw new Error(`Failed to fetch chats: ${res.status}`);
+    }
+
     const data = await res.json();
-    const messages = data.messages.map((chat: any) => ({
+
+    return data.messages.map((chat: any) => ({
         id: chat.id,
         authorId: chat.authorId,
         roomId: chat.roomId,
         message: chat.message,
-        username: chat.author.username
-    }))
-    return messages;
+        username: chat.author.username,
+    }));
 }
 
 export default async function ChatRoom({ id }: { id: string }) {
     const cookieStore = await cookies();
-    const token = cookieStore.get("auth_token")?.value as string;
-    const roomId = id;
-    const messages = await getChats(roomId, token);
+    const token = cookieStore.get("token")?.value;
+
+    if (!token) {
+        throw new Error("Unauthorized");
+    }
+
+    const messages = await getChats(id, token);
+
     return (
-        <ChatRoomClient id={roomId} messages={messages} token={token} />
+        <ChatRoomClient
+            id={id}
+            messages={messages}
+            token={token}
+        />
     );
 }

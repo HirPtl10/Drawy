@@ -2,7 +2,7 @@ import { NextResponse, NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
 export async function middleware(req: NextRequest) {
-    const token = req.cookies.get("auth_token")?.value;
+    const token = req.cookies.get("token")?.value;
     
     if (!token) {
         console.log("No token")
@@ -22,5 +22,9 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/rooms", "/rooms/:roomId"]
+  matcher: ["/rooms", 
+            "/rooms/:roomId",
+            "/canvas",
+            "/canvas/:id"
+  ]
 };

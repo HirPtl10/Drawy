@@ -12,11 +12,11 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 
 app.use(express.json());
-app.use(cookieParser())
 app.use(cors({
     origin: "http://localhost:3000",
     credentials: true,
 }));
+app.use(cookieParser())
 app.listen(PORT, () => {
     console.log("Http server is running on port " + PORT);
 });
@@ -37,7 +37,7 @@ app.post('/signin', async (req, res) => {
             return;
         }
 
-        let token = req.cookies.auth_token;
+        let token = req.cookies.token;
         try {
             if (token) {
                 let decoded = jwt.verify(token, JWT_SECRET)
@@ -75,7 +75,7 @@ app.post('/signin', async (req, res) => {
         const newToken = jwt.sign({ userId: user?.id, username: user.username }, JWT_SECRET);
 
         res.cookie(
-            "auth_token",
+            "token",
             newToken,
             {
                 httpOnly: true,
@@ -184,12 +184,16 @@ app.get("/rooms/:roomId", middleware, async (req, res) => {
 
 
 app.get("/rooms", middleware, async (req, res) => {
-    console.log("got the rooms request");
-    const rooms = await prismaClient.room.findMany();
 
-    res.json({
-        rooms
-    })
+    try {
+        console.log("got the rooms request");
+        const rooms = await prismaClient.room.findMany();
+        res.json({
+            rooms
+        })
+    } catch (e) {
+        console.log(e)
+    }
 })
 
 app.get("/chats/:roomId", middleware, async (req, res) => {
@@ -237,4 +241,39 @@ app.get("/room/:slug", async (req, res) => {
     res.json({
         roomId
     })
+})
+
+app.post("/createCanvas", middleware, async (req, res) => {
+    console.log("req is here for canvas")
+    let userId = req.userId;
+    let name = req.body.name;
+
+    try {
+        let canvas = await prismaClient.canvas.create({
+            data: {
+                name: name,
+                ownerId: userId
+            }
+        })
+
+        res.json({
+            name: canvas.name,
+            id: canvas.id
+        })
+    } catch (e) {
+        console.log(e)
+    }
+})
+
+app.get("/getCanvas", middleware, async (req, res) => {
+    console.log("Request received to getcanvases")
+    let userId = req.userId;
+
+    let canvases = await prismaClient.canvas.findMany({
+        where: {
+            ownerId: userId
+        }
+    })
+
+    res.json(canvases)
 })

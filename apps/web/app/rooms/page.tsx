@@ -1,32 +1,65 @@
+import axios from "axios";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+
+type Room = {
+    id: string;
+    slug: string;
+};
+
 export default async function Rooms() {
+    let rooms: Room[] = [];
 
-  let rooms = [];
+    try {
+        const cookieStore = await cookies();
 
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("auth_token")?.value;
+        const cookieHeader = cookieStore
+            .getAll()
+            .map(({ name, value }) => `${name}=${value}`)
+            .join("; ");
 
-    const res = await fetch("http://localhost:3002/rooms", {
-      method: "GET",
-      headers: {
-        Authorization: `${token}`,
-      },
-      cache: "no-store"
-    });
+        const res = await axios.get(
+            "http://localhost:3002/rooms",
+            {
+                headers: {
+                    Cookie: cookieHeader
+                }
+            }
+        );
+        rooms = res.data.rooms;
 
-    const data = await res.json();
-    rooms = data.rooms;
-  } catch (e) {
-    console.log("Error fetching rooms:", e);
-  }
+    } catch (e) {
+        console.error("Failed to fetch rooms:", e);
+    }
 
-  return (
-    <main className="page-shell"><div className="content"><div className="topbar"><div><div className="eyebrow">Drawy</div><h1>Your rooms</h1></div></div>
-      {rooms?.length ? <ul className="room-list">
-        {rooms?.map((r) => (
-          <li key={r.id}><a className="room-link" href={`http://localhost:3000/rooms/${r.slug}`}>{r.slug}</a></li>
-        ))}</ul> : <div className="empty-state">No rooms yet.</div>}</div></main>
-  );
+    return (
+        <main className="page-shell">
+            <div className="content">
+                <div className="topbar">
+                    <div>
+                        <div className="eyebrow">Drawy</div>
+                        <h1>Your rooms</h1>
+                    </div>
+                </div>
+
+                {rooms.length ? (
+                    <ul className="room-list">
+                        {rooms.map((r) => (
+                            <li key={r.id}>
+                                <a
+                                    className="room-link"
+                                    href={`/rooms/${r.slug}`}
+                                >
+                                    {r.slug}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <div className="empty-state">
+                        No rooms yet.
+                    </div>
+                )}
+            </div>
+        </main>
+    );
 }
