@@ -278,18 +278,55 @@ app.get("/getCanvas", middleware, async (req, res) => {
     res.json(canvases)
 })
 
-app.get("/getShapes/:id", middleware, async(req, res) => {
+app.get("/getShapes/:id", middleware, async (req, res) => {
     let canvasId = req.params.id;
 
     try {
         let shapes = await prismaClient.shape.findMany({
             where: {
                 canvasId: canvasId
-            }, 
+            },
         })
 
         res.json(shapes)
-    } catch(e) {
+    } catch (e) {
+        console.log(e)
+    }
+})
+
+app.post("/createShape/:canvasId", middleware, async (req, res) => {
+    let canvasId = req.params.canvasId as string;
+    console.log("CANVAS ID: " + canvasId)
+    let { type, x, y, } = req.body;
+
+    try {
+        if (type == "rect") {
+            let { width, height } = req.body;
+            let newRect = await prismaClient.shape.create({
+                data: {
+                    canvasId: canvasId,
+                    x: x,
+                    y: y,
+                    type: type,
+                    width: width,
+                    height: height,
+                }
+            })
+        } else if (type == "circle") {
+            let { radius } = req.body;
+            let newCircle = await prismaClient.shape.create({
+                data: {
+                    canvasId: canvasId,
+                    x: x,
+                    y: y,
+                    type: type,
+                    radius: radius
+                }
+            })
+        }
+
+        res.json({message: "Shape created"});
+    } catch (e) {
         console.log(e)
     }
 })

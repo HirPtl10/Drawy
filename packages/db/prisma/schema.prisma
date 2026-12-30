@@ -53,8 +53,9 @@ model Shape {
 
   x      Float
   y      Float
-  width  Float
-  height Float
+  radius Float?
+  width  Float?
+  height Float?
 
   properties Json?
 
