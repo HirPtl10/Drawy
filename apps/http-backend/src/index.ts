@@ -277,3 +277,19 @@ app.get("/getCanvas", middleware, async (req, res) => {
 
     res.json(canvases)
 })
+
+app.get("/getShapes/:id", middleware, async(req, res) => {
+    let canvasId = req.params.id;
+
+    try {
+        let shapes = await prismaClient.shape.findMany({
+            where: {
+                canvasId: canvasId
+            }, 
+        })
+
+        res.json(shapes)
+    } catch(e) {
+        console.log(e)
+    }
+})

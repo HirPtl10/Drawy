@@ -1,8 +1,25 @@
+import axios from "axios";
 import CanvasClient from "../../../components/Canvas/CanvasClient";
+import { cookies } from "next/headers";
 
+async function getShapes(id: string) {
+    let cookieStore = await cookies();
+    let token = cookieStore.get("token")?.value;
+
+    let res = await axios.get(`http://localhost:3002/getCanvas/${id}`, {
+        headers: {
+            Cookie: `token=${token}`
+        }
+    })
+
+    let shapes = res.data
+
+    return shapes;
+}
 export default async function CanvasPage({ params }: {
     params: Promise<{id: string}>
 }) {
     let id = (await params).id;
-    return <CanvasClient id={id} />
+    let shapes = getShapes(id);
+    return <CanvasClient id={id} shapes={shapes}/>
 }
