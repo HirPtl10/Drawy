@@ -89,7 +89,7 @@ app.post('/signin', async (req, res) => {
             token: newToken,
             id: user.id
         })
-
+        console.log("Cookie sent!")
     } catch (e) {
         return res.status(500).json({
             message: "Internal server error" + e

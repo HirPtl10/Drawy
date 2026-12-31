@@ -10,6 +10,7 @@ interface User {
     username: string,
     ws: WebSocket,
     rooms: number[],
+    canvasRooms: string[]
 }
 
 let users: User[] = []
@@ -58,7 +59,7 @@ wss.on("connection", (ws, request) => {
         ws.close();
         return;
     }
-    users.push({ userId: userId, username: username, ws: ws, rooms: [] });
+    users.push({ userId: userId, username: username, ws: ws, rooms: [], canvasRooms: []});
 
     ws.on("message", async (message) => {
         const data = JSON.parse(message.toString());
@@ -107,6 +108,81 @@ wss.on("connection", (ws, request) => {
                     message: data.message
                 }
             })
+        }
+
+        if(data.type === "SUBSCRIBE_CANVAS") {
+            let canvasId = data.canvasId;
+            let user = users.find(user => user.ws === ws);
+            user?.canvasRooms.push(canvasId);
+        }
+
+        if(data.type === "UNSUBSCRIBE_CANVAS") {
+            let canvasId = data.canvasId;
+            let user = users.find(user => user.ws === ws);
+            if(!user) return;
+            user.canvasRooms = user.canvasRooms.filter(id => id !== canvasId)
+        }
+
+        if(data.type === "DRAW") {
+            let canvasId = data.canvasId;
+            let isUser = users.find(x => x.canvasRooms.includes(canvasId));
+            if (!isUser) {
+                ws.send("Pls join this room to send and receive message");
+                return;
+            }
+            users.forEach((user) => {
+                if(user.canvasRooms.includes(canvasId)) {
+                    if(data.payload.type === "rect") {
+                        user.ws.send(JSON.stringify({
+                            "type": "DRAW",
+                            "canvasId": canvasId,
+                            "payload": {
+                                "type": "rect",
+                                "x": data.payload.x,
+                                "y": data.payload.y,
+                                "height": data.payload.height,
+                                "width": data.payload.width
+                            }
+                        }))
+                    } else if(data.payload.type === "circle") {
+                        user.ws.send(JSON.stringify({
+                            "type": "DRAW",
+                            "canvasId": canvasId,
+                            "payload": {
+                                "type": "circle",
+                                "x": data.payload.x,
+                                "y": data.payload.y,
+                                "radius": data.payload.radius,
+                            }
+                        }))
+                    }
+                }
+            })
+
+            if (data.payload.type == "rect") {
+            let { width, height, x, y } = data.payload;
+            let newRect = await prismaClient.shape.create({
+                data: {
+                    canvasId: canvasId,
+                    x: x,
+                    y: y,
+                    type: "rect",
+                    width: width,
+                    height: height,
+                }
+            })
+        } else if (data.payload.type == "circle") {
+            let { radius, x, y } = data.payload;
+            let newCircle = await prismaClient.shape.create({
+                data: {
+                    canvasId: canvasId,
+                    x: x,
+                    y: y,
+                    type: "circle",
+                    radius: radius
+                }
+            })
+        }
         }
     })
 })

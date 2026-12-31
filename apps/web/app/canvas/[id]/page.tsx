@@ -21,5 +21,11 @@ export default async function CanvasPage({ params }: {
 }) {
     let id = (await params).id;
     let shapes = await getShapes(id);
-    return <CanvasClient canvasId={id} oldShapes={shapes}/>
+    const cookieStore = await cookies();
+    const token = cookieStore.get("token")?.value;
+
+    if (!token) {
+        throw new Error("Unauthorized");
+    }
+    return <CanvasClient canvasId={id} oldShapes={shapes} token={token} />
 }

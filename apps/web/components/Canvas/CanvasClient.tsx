@@ -5,16 +5,18 @@
 
 import axios from "axios";
 import { useEffect, useRef, useState } from "react";
+import { useSocket } from "../../hooks/useSocket";
 
-export default function CanvasClient({ canvasId, oldShapes }: { canvasId: string, oldShapes: any }) {
+export default function CanvasClient({ canvasId, oldShapes, token }: { canvasId: string, oldShapes: any, token: string }) {
     let [rect, setRect] = useState(false);
     let [circle, setCircle] = useState(false);
-    const [shapes, setShapes] = useState<Shape[]>([]);
+    const [shapes, setShapes] = useState<Shape[]>(oldShapes);
     const shapesRef = useRef<Shape[]>([]);
     let ref = useRef(null);
+    const { socket } = useSocket(token);
 
     type Shape = {
-        id: string,
+        id?: string,
         canvasId: string,
         type: string,
         x: number,
@@ -24,10 +26,90 @@ export default function CanvasClient({ canvasId, oldShapes }: { canvasId: string
         height?: number
         properties?: any
     }
-    
+
     useEffect(() => {
-        setShapes(oldShapes ?? []);
-    }, [oldShapes]);
+        if (!socket) return;
+        const subscribe = () => {
+            socket.send(JSON.stringify({
+                type: "SUBSCRIBE_CANVAS",
+                canvasId: canvasId
+            }));
+        };
+
+        if (socket.readyState === WebSocket.OPEN) {
+            subscribe();
+        } else {
+            socket.addEventListener("open", subscribe);
+        }
+
+        const handleMessage = (event: MessageEvent) => {
+            const parsedData = JSON.parse(event.data);
+
+            if (parsedData.type === "DRAW" && parsedData.payload.type === "rect") {
+                setShapes(prev => [...prev, {
+                    canvasId: canvasId,
+                    x: parsedData.payload.x,
+                    y: parsedData.payload.y,
+                    height: parsedData.payload.height,
+                    width: parsedData.payload.width,
+                    type: parsedData.payload.type,
+                }]);
+            }
+
+            if (parsedData.type === "DRAW" && parsedData.payload.type === "circle") {
+                setShapes(prev => [...prev, {
+                    canvasId: canvasId,
+                    x: parsedData.payload.x,
+                    y: parsedData.payload.y,
+                    radius: parsedData.payload.radius,
+                    type: parsedData.payload.type,
+                }]);
+            }
+        };
+
+        socket.addEventListener("message", handleMessage);
+
+        return () => {
+            socket.removeEventListener("open", subscribe);
+            socket.removeEventListener("message", handleMessage);
+        };
+    }, [socket, canvasId]);
+
+    const sendMessage = (currShape: any) => {
+        console.log("Send clicked");
+        console.log("Socket:", socket);
+        console.log("Socket state:", socket?.readyState);
+
+        if (!socket || socket.readyState !== WebSocket.OPEN) {
+            console.log("Socket is not connected");
+            return;
+        }
+
+        if (currShape.type === "rect") {
+            socket.send(JSON.stringify({
+                type: "DRAW",
+                canvasId: canvasId,
+                payload: {
+                    type: "rect",
+                    x: currShape.x,
+                    y: currShape.y,
+                    height: currShape.height,
+                    width: currShape.width,
+                }
+            }));
+        } else if(currShape.type === "circle") {
+            socket.send(JSON.stringify({
+                type: "DRAW",
+                canvasId: canvasId,
+                payload: {
+                    type: "circle",
+                    x: currShape.x,
+                    y: currShape.y,
+                    radius: currShape.radius,
+                }
+            }));
+        }
+    };
 
     useEffect(() => {
         if (ref.current) {
@@ -114,15 +196,17 @@ export default function CanvasClient({ canvasId, oldShapes }: { canvasId: string
                         x: startX,
                         y: startY
                     }
-                    setShapes(prev => [...prev, finalShape]);
-                    let res = await axios.post(`http://localhost:3002/createShape/${canvasId}`, {
-                        type: "rect",
-                        width: width,
-                        height: height,
-                        x: startX,
-                        y: startY
-                    }, { withCredentials: true })
+                    sendMessage(finalShape);
+                    // setShapes(prev => [...prev, finalShape]);
+                    // let res = await axios.post(`http://localhost:3002/createShape/${canvasId}`, {
+                    //     type: "rect",
+                    //     width: width,
+                    //     height: height,
+                    //     x: startX,
+                    //     y: startY
+                    // }, { withCredentials: true })
                 } else if (circle) {
+                    radius = Math.abs(radius)
                     let newCircle = {
                         radius: Math.abs(radius),
                         centerX: startX,
@@ -134,13 +218,14 @@ export default function CanvasClient({ canvasId, oldShapes }: { canvasId: string
                         x: startX,
                         y: startY
                     }
-                    setShapes(prev => [...prev, finalShape]);
-                    let res = await axios.post(`http://localhost:3002/createShape/${canvasId}`, {
-                        type: "circle",
-                        x: startX,
-                        y: startY,
-                        radius: radius
-                    }, { withCredentials: true })
+                    // setShapes(prev => [...prev, finalShape]);
+                    sendMessage(finalShape);
+                    // let res = await axios.post(`http://localhost:3002/createShape/${canvasId}`, {
+                    //     type: "circle",
+                    //     x: startX,
+                    //     y: startY,
+                    //     radius: radius
+                    // }, { withCredentials: true })
                 }
             }
 
